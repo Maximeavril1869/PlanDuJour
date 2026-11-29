@@ -6,7 +6,7 @@ Voir aussi : [STATUS.md](STATUS.md) (état par lot), [ARCHITECTURE.md](ARCHITECT
 
 ## Où en est le projet (23 novembre 2026)
 
-- Version **0.42.0** : plusieurs tâches sans heure en même temps (entrée du 24 novembre). Avant : **0.41.2** : export Calendrier, « 7 jours à partir d'aujourd'hui » en premier choix et choix par défaut (entrée du 23 novembre, soir). Avant : **0.41.1** : « Départ et retour » placé avant « Présence au travail » (voir l'entrée du 23 novembre). Avant : **0.41.0** : recherche déplacée dans le Récap, « Présence du jour » sous le profil de la journée, carte « Sans heure » renommée « Tâches » (voir l'entrée du 23 novembre) ; à valider sur iPhone et iPad. Avant : 0.40.0 (recherche : prévu et fait distingués).
+- Version **0.43.0** : identité visuelle « Forêt sombre », mode sombre uniquement (entrée du 29 novembre). Avant : **0.42.0** : plusieurs tâches sans heure en même temps (entrée du 24 novembre). Avant : **0.41.2** : export Calendrier, « 7 jours à partir d'aujourd'hui » en premier choix et choix par défaut (entrée du 23 novembre, soir). Avant : **0.41.1** : « Départ et retour » placé avant « Présence au travail » (voir l'entrée du 23 novembre). Avant : **0.41.0** : recherche déplacée dans le Récap, « Présence du jour » sous le profil de la journée, carte « Sans heure » renommée « Tâches » (voir l'entrée du 23 novembre) ; à valider sur iPhone et iPad. Avant : 0.40.0 (recherche : prévu et fait distingués).
 
 - Version **0.37.0** : le départ en pause et le départ du travail coupent les actions « sans heure » en cours (voir l'entrée du 16 novembre) ; à valider sur iPhone et iPad. Avant : **0.36.0** (bannière « Hors ligne » visible sur tous les onglets, à valider sur iPhone et iPad : voir l'entrée du 12 novembre, soir). Synchronisation avec un compte (0.35.0 et 0.35.1) validée sur appareils le 12 novembre ; la **0.35.0** (synchronisation avec un compte, voir l'entrée du 11 novembre) ; la **0.34.0** était poussée sur GitHub Pages (validées sur iPhone les 4 et 5 novembre : 0.30.0 points 1, 2 et 4, 0.31.0, 0.31.1, 0.32.0, 0.32.1 ; 0.30.0 point 3 (titre « Tâche · Nom » dans l'agenda via Raccourcis) non vérifié, l'utilisateur pense ne jamais l'utiliser ; chevauchement visuel des minitâches : accepté par l'utilisateur). Raccourci 0.29.0 reconstruit et validé sur iPhone (agenda cible Travail, voir `RACCOURCI.md`). Données de l'iPhone réinitialisées par l'utilisateur : base saine. L'iPad n'a pas été touché (anciennes données, sans effet : les champs retirés ne sont plus recopiés au chargement et rien n'est exporté sans la case `toCal`, d'après la lecture du code).
 - Calendrier : export seul, par case à cocher ; plus d'import. À tester : un bloc coché exporté en `.ics` vers le calendrier « Plan du jour » (ajout dans Calendrier), après suppression des anciens `.ics`.
@@ -22,6 +22,15 @@ Voir aussi : [STATUS.md](STATUS.md) (état par lot), [ARCHITECTURE.md](ARCHITECT
 - Livré : lots 1 à 9 et leurs correctifs (voir détail ci-dessous). Presque tout reste **à valider sur appareil** (iPhone, iPad).
 - Abandonné : lot 5 bis (chrono sur chaque sous-tâche libre du jour), remplacé par les sous-activités cochables.
 - Tests : 536 vérifications (21 fichiers). Lancer avec `PYTHONDONTWRITEBYTECODE=1`. `.gitignore` en place, `.pyc` retirés du suivi.
+
+## 29 novembre 2026 (0.43.0, identité visuelle « Forêt sombre »)
+
+- Palette C : fond #0E1612, surfaces #17231C / #1F2F26, bordures #26382E, texte #E3F0E8, texte secondaire #7F9C8D, accent #5FBF8F.
+- Polices : Avenir Next (texte), Arial Rounded MT Bold (titres) (polices système d'iOS, aucune police chargée depuis le réseau : l'app reste locale et hors ligne).
+- Couleurs : bloc `:root` de `index.html` (variables `--bg`, `--card`, `--ink`, `--accent`…).
+- Thème clair supprimé : l'app est sombre par défaut (l'ancien bloc `prefers-color-scheme: dark` est fondu dans `:root`).
+- Haut d'écran (référence du dépôt) inchangé.
+- Vérifié par captures navigateur (390×844, mode sombre) : aucune erreur de script. Rendu réel sur iPhone / iPad Pro à valider par l'auteur.
 
 ## 24 novembre 2026 (0.42.0, plusieurs chronos en même temps)
 

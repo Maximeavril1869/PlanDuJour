@@ -187,3 +187,19 @@ GitHub Pages, branche `main`, racine du dépôt, chemins relatifs. Le service wo
 ## 9. Tests
 
 Dossier `tests/` : vérifications en navigateur automatisé (Chromium piloté par Python et Playwright), voir `tests/README.md`. Les anciens `test_lot*.js` cités dans `STATUS.md` et `CONVENTIONS.md` ne sont pas dans le dépôt (perdus avec les sessions précédentes) ; les nouveaux tests les remplacent un domaine à la fois.
+
+## Identité visuelle (0.43.0, 2026-11-29)
+
+Palette « Forêt sombre » (mode sombre uniquement, iPhone et iPad Pro toujours en sombre).
+
+| Rôle | Valeur |
+|---|---|
+| Fond | #0E1612 |
+| Surfaces | #17231C / #1F2F26 |
+| Bordures | #26382E |
+| Texte | #E3F0E8 |
+| Texte secondaire | #7F9C8D |
+| Accent | #5FBF8F |
+
+Emplacement : bloc `:root` de `index.html` (variables `--bg`, `--card`, `--ink`, `--accent`…).
+Polices : Avenir Next (texte), Arial Rounded MT Bold (titres) (système iOS, rien n'est chargé depuis le réseau).

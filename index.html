@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plan du jour</title>
-<meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1514" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0E1612">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Plan du jour">
@@ -15,19 +14,11 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
 :root {
-  --bg: #f3f5f4; --card: #ffffff; --ink: #16211f; --muted: #5d6b68; --line: #dfe5e3;
-  --accent: #0f766e; --accent-ink: #ffffff; --accent-soft: #e0f2ef;
-  --now: #d92d20; --warn-bg: #fff6e0; --warn-ink: #7a4b00; --err: #b42318; --info-bg: #e8f1fb; --info-ink: #1d4670;
-  --trip: #e6ebe9; --fix: #fde4bf; --fix-line: #e0a14a;
+  --bg: #0E1612; --card: #17231C; --ink: #E3F0E8; --muted: #7F9C8D; --line: #26382E;
+  --accent: #5FBF8F; --accent-ink: #0E1612; --accent-soft: #1F3A2D;
+  --now: #ff6b5e; --warn-bg: #2b2410; --warn-ink: #f5d58a; --err: #ff8a80; --info-bg: #14283a; --info-ink: #a9cdf0;
+  --trip: #1B2B22; --fix: #4a3715; --fix-line: #d9992f;
   --tabbar-h: 56px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1514; --card: #172120; --ink: #e8f0ee; --muted: #9fb0ac; --line: #26332f;
-    --accent: #2dd4bf; --accent-ink: #04201c; --accent-soft: #123a35;
-    --now: #ff6b5e; --warn-bg: #2b2410; --warn-ink: #f5d58a; --err: #ff8a80; --info-bg: #14283a; --info-ink: #a9cdf0;
-    --trip: #202c29; --fix: #4a3715; --fix-line: #d9992f;
-  }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -103,8 +94,7 @@ details.grp > summary::-webkit-details-marker { display: none; }
 details.grp > summary::after { content: "▾"; margin-left: auto; padding: 0 8px; font-size: 18px; }
 details.grp[open] > summary::after { content: "▴"; }
 /* Statuts des catégories (0.23.1) : pastille et trait de couleur par statut (Travail, Perso, Hors) ; un menu par catégorie, imbriqué */
-:root { --k-work: #2563eb; --k-perso: #c2410c; --k-hors: #6b7280; }
-@media (prefers-color-scheme: dark) { :root { --k-work: #7aa7ff; --k-perso: #f59e6c; --k-hors: #a3acb9; } }
+:root { --k-work: #7aa7ff; --k-perso: #f59e6c; --k-hors: #a3acb9; }
 details.grp[data-status] > summary::before, details.catnode > summary::before { content: ""; flex: none; width: 10px; height: 10px; margin-right: 9px; border-radius: 50%; background: var(--k-hors); }
 details.grp[data-status=work] > summary::before, details.catnode[data-status=work] > summary::before { background: var(--k-work); }
 details.grp[data-status=perso] > summary::before, details.catnode[data-status=perso] > summary::before { background: var(--k-perso); }
@@ -284,6 +274,9 @@ details.fold > summary h2 { margin: 0; }
 .pickrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 input[type=date] { min-width: 0; max-width: 100%; }
 .pickrow input[type=date] { width: auto; flex: 1 1 150px; }
+/* Identité visuelle Forêt sombre (0.43.0) */
+body{font-family:"Avenir Next","Helvetica Neue",-apple-system,system-ui,sans-serif}
+header.app-header h1,.card h2{font-family:"Arial Rounded MT Bold","Avenir Next",-apple-system,sans-serif;font-weight:400}
 </style>
 </head>
 <body>
@@ -368,7 +361,7 @@ input[type=date] { min-width: 0; max-width: 100%; }
 'use strict';
 
 // ==== 1. CONFIG ====
-const APP_VERSION = '0.42.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
+const APP_VERSION = '0.43.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
 const DEFAULT_CARRY = ['act-sax', 'act-menage', 'act-concentration'];   // « À reporter » coché par défaut (réglages sans ce champ)
 const DATA_VERSION = 3;               // réglages : 1 = lot 1, 2 = lot 2, 3 = activités uniques
 const STORAGE_KEY = 'plandujour.reglages';
