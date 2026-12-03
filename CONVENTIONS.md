@@ -499,3 +499,8 @@ Toute carte ou ligne repliable est **fermée à l'ouverture de l'app** : Réglag
 - Page du jour, ordre : navigation de date, profil de la journée, **barre « Présence du jour »**, puis les cartes « Départ et retour » et « Présence au travail » (ordre inversé en 0.41.1).
 - La carte des activités sans heure s'appelle **« Tâches »** (Jour et Récap). Le mode d'activité « Sans heure » (Réglages) garde son nom.
 - Tests : `tests/test_recherche.py`, `tests/test_ordre_jour.py`.
+
+## 59. Temps restant avant le prochain événement (0.44.0)
+- La ligne « maintenant » de la frise affiche le temps jusqu'au **prochain événement** (`nextEvent`), plus jusqu'au coucher (remplace l'étiquette de la 0.31.0).
+- Candidats, après l'heure exacte : début d'un bloc non terminé (libellé entre « »), ligne de repère du jour (`dayMarks`), coucher (« le coucher »). Le plus proche gagne ; rien s'il n'y en a aucun. Le lever et les blocs déjà commencés ne comptent pas.
+- Tests : `tests/test_temps_restant.py`.

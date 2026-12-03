@@ -372,3 +372,7 @@ Vérifié côté code avec un faux serveur (`tests/test_sync.py`, 53 vérificati
 5. Saisie à la main : une pause (début) ou un départ saisi coupe à l'heure saisie une action démarrée avant ; une action démarrée après est laissée telle quelle.
 
 Vérifié côté code (`tests/test_coupure_presence.py`, 16 vérifications, contrôle négatif fait). Règles : CONVENTIONS §56.
+
+## 0.44.0 — temps restant avant le prochain événement — livré, à valider sur appareil
+
+« Fini » veut dire, sur l'iPhone : la ligne « maintenant » du Jour affiche, à côté de l'heure, le temps restant jusqu'au prochain bloc ou repère de la journée (par exemple « 45 min avant « Saxophone » ») ; « … avant le coucher » seulement quand plus rien d'autre ne reste ; rien si plus rien ce jour-là. Vérifié côté code (`tests/test_temps_restant.py`, 13 vérifications). Règles : CONVENTIONS §59.

@@ -61,7 +61,7 @@ Quatre onglets : **Jour**, **Récapitulatif**, **Stats**, **Réglages**.
 
 | Onglet | Rôle | Fonctions principales |
 |---|---|---|
-| Jour | Plan de la journée en frise (avec ligne « maintenant » et lignes de repère : départ et retour de chez soi, arrivée, pauses et départ du travail), chrono, présence, départ et retour, sous-tâches, revue du jour, « Tâches » (ex-« Sans heure ») regroupées par catégorie | `renderDay` |
+| Jour | Plan de la journée en frise (avec ligne « maintenant », qui porte le temps restant avant le prochain événement, calculé par `nextEvent` : début de bloc, repère ou coucher, 0.44.0 ; et lignes de repère : départ et retour de chez soi, arrivée, pauses et départ du travail), chrono, présence, départ et retour, sous-tâches, revue du jour, « Tâches » (ex-« Sans heure ») regroupées par catégorie | `renderDay` |
 | Récapitulatif | Recherche d’une tâche, puis semaine réelle (vrais profils, congés, reports) ou semaine type | `renderRecap` |
 | Stats | Jour / semaine / mois : travail (présence) face à 7 h 42, arbre Travail / Perso / Hors › catégories › activités avec un total à chaque niveau (0.24.0), puis par activité | `renderStats`, `statsTree` |
 | Réglages | Profils, congés, activités, catégories, tâches habituelles, sauvegarde, export calendrier | éditeurs de la section 6 |

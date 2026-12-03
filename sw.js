@@ -1,5 +1,5 @@
 /* Service worker — Plan du jour. Voir CONVENTIONS.md §10 : VERSION = APP_VERSION de index.html. */
-const VERSION = '0.43.0';
+const VERSION = '0.44.0';
 const CACHE = 'plandujour-' + VERSION;
 const ASSETS = [
   './',

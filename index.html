@@ -361,7 +361,7 @@ header.app-header h1,.card h2{font-family:"Arial Rounded MT Bold","Avenir Next",
 'use strict';
 
 // ==== 1. CONFIG ====
-const APP_VERSION = '0.43.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
+const APP_VERSION = '0.44.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
 const DEFAULT_CARRY = ['act-sax', 'act-menage', 'act-concentration'];   // « À reporter » coché par défaut (réglages sans ce champ)
 const DATA_VERSION = 3;               // réglages : 1 = lot 1, 2 = lot 2, 3 = activités uniques
 const STORAGE_KEY = 'plandujour.reglages';
@@ -1945,9 +1945,21 @@ function renderDay() {
       '<span class="bn">' + (b.state === 'done' ? '✓ ' : '') + esc(b.label) + '</span><span class="bt">' + (b.mode === 'free' && b.state !== 'done' ? formatTime(b.start) : formatTime(b.start) + '–' + formatTime(b.end) + ' (' + formatDuration(b.end - b.start) + ')') + esc(note) + '</span></button>';
   });
   const nowM = dayNow();
-  if (nowM !== null && nowM >= lo0 && nowM <= hi0) html += '<div class="nowline" style="top:' + y(nowM) + 'px"><span>' + formatTime(nowM) + '</span>' + (t.bedtime !== null && t.bedtime > nowM ? '<em>' + formatDuration(t.bedtime - nowM) + ' avant le coucher</em>' : '') + '</div>';   // temps restant entre l'heure exacte et le coucher (0.31.0)
+  if (nowM !== null && nowM >= lo0 && nowM <= hi0) {
+    const nx = nextEvent(items, marks, t.bedtime, nowM);   // 0.44.0 : temps restant jusqu'au prochain événement de la journée (avant : jusqu'au coucher, 0.31.0)
+    html += '<div class="nowline" style="top:' + y(nowM) + 'px"><span>' + formatTime(nowM) + '</span>' + (nx ? '<em>' + formatDuration(nx.at - nowM) + ' avant ' + esc(nx.label) + '</em>' : '') + '</div>';
+  }
   html += '</div></div>';
   $('#day-timeline').innerHTML = html;
+}
+// Prochain événement après l'heure exacte (0.44.0) : début d'un bloc non terminé, repère du jour ou coucher, le plus proche ; null s'il n'y en a plus.
+function nextEvent(items, marks, bedtime, nowM) {
+  const c = [];
+  items.forEach((b) => { if (b.start > nowM && b.state !== 'done') c.push({ at: b.start, label: '« ' + b.label + ' »' }); });
+  marks.forEach((m) => { if (m.at > nowM) c.push({ at: m.at, label: '« ' + m.label + ' »' }); });
+  if (bedtime !== null && bedtime > nowM) c.push({ at: bedtime, label: 'le coucher' });
+  c.sort((a, b) => a.at - b.at);
+  return c[0] || null;
 }
 // Place la page pour que la ligne « maintenant » soit visible (à l'ouverture et en revenant sur aujourd'hui) ; ensuite on défile librement.
 function scrollToNow() {
