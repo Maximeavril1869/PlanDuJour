@@ -504,3 +504,9 @@ Toute carte ou ligne repliable est **fermée à l'ouverture de l'app** : Réglag
 - La ligne « maintenant » de la frise affiche le temps jusqu'au **prochain événement** (`nextEvent`), plus jusqu'au coucher (remplace l'étiquette de la 0.31.0).
 - Candidats, après l'heure exacte : début d'un bloc non terminé (libellé entre « »), ligne de repère du jour (`dayMarks`), coucher (« le coucher »). Le plus proche gagne ; rien s'il n'y en a aucun. Le lever et les blocs déjà commencés ne comptent pas.
 - Tests : `tests/test_temps_restant.py`.
+
+## 60. Journée personnalisée (0.46.0)
+- Champ additif `day.target` (minutes entières 1 à 1440, ou `null`) : cible de présence nette du jour, saisie à la main. Pas de changement de `DAYS_VERSION`.
+- `workReport` : `target` du jour = `day.target` s'il existe, sinon `workTarget / 2` si `half`, sinon `workTarget`. Toujours 0 le week-end et en congé. `days[i].custom` indique une cible personnalisée.
+- Liste `#day-half` : `full` / `half` / `custom`. `custom` initialise `target` à `workTarget` (cible habituelle, pas de valeur imposée) et affiche `#day-target` (h:min, `parseTime`) ; saisie invalide ou nulle : valeur précédente conservée. `full` et `half` remettent `target` à `null`.
+- Test : `tests/test_journee_personnalisee.py`.

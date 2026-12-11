@@ -75,7 +75,7 @@ Deux objets JSON versionnés, plus des copies de sécurité.
 | Clé `localStorage` | Contenu | Version |
 |---|---|---|
 | `plandujour.reglages` | Réglages : activités, profils, congés, catégories, modèles de tâches, cible de travail | `DATA_VERSION = 3` |
-| `plandujour.jours` | Données par date (`YYYY-MM-DD`) ; `half` = demi-journée (0.45.0, cible de présence ÷ 2 dans `workReport`) | `DAYS_VERSION = 2` |
+| `plandujour.jours` | Données par date (`YYYY-MM-DD`) ; `half` = demi-journée (0.45.0, cible de présence ÷ 2 dans `workReport`) ; `target` = cible de présence personnalisée en minutes (0.46.0, prioritaire sur `half`) | `DAYS_VERSION = 2` |
 | `plandujour.jours.sauvegarde` | Copie brute si les jours sont illisibles | — |
 | `plandujour.sauvegarde` | Rappel de sauvegarde, propre à l'appareil : dernier export, première modification non sauvegardée, report, délai (0.25.0, §40) ; jamais exporté | — |
 | `plandujour.avant-import.reglages` / `.jours` | État précédent, gardé avant un import (une génération) | — |

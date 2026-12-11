@@ -361,7 +361,7 @@ header.app-header h1,.card h2{font-family:"Arial Rounded MT Bold","Avenir Next",
 'use strict';
 
 // ==== 1. CONFIG ====
-const APP_VERSION = '0.45.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
+const APP_VERSION = '0.46.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
 const DEFAULT_CARRY = ['act-sax', 'act-menage', 'act-concentration'];   // « À reporter » coché par défaut (réglages sans ce champ)
 const DATA_VERSION = 3;               // réglages : 1 = lot 1, 2 = lot 2, 3 = activités uniques
 const STORAGE_KEY = 'plandujour.reglages';
@@ -554,7 +554,7 @@ function blankSettings() {
     activities: []
   };
 }
-function emptyDay() { return { real: {}, ponctuels: [], subtasks: {}, review: {}, profile: null, segs: {}, presence: null, half: false, kidsDone: {}, trip: null, removed: [] }; }
+function emptyDay() { return { real: {}, ponctuels: [], subtasks: {}, review: {}, profile: null, segs: {}, presence: null, half: false, target: null, kidsDone: {}, trip: null, removed: [] }; }
 // Présence au travail : un chrono à part, qui tourne en parallèle des activités. { start, end|null, pauses:[{start,end|null}] }
 function cleanPresence(p) {
   if (!p || typeof p !== 'object' || !isMinute(p.start)) return null;
@@ -841,6 +841,7 @@ function sanitizeDays(raw) {
       if (typeof d.profile === 'string') day.profile = d.profile;
       day.presence = cleanPresence(d.presence);
       day.half = d.half === true;          // demi-journée (0.45.0)
+      day.target = Number.isInteger(d.target) && d.target >= 1 && d.target <= 1440 ? d.target : null;   // cible de présence personnalisée du jour, en minutes (0.46.0)
       day.trip = cleanTrip(d.trip);
       if (Array.isArray(d.removed)) d.removed.forEach((id) => { if (typeof id === 'string' && id && !day.removed.includes(id)) day.removed.push(id); });   // activités récurrentes retirées ce jour-là (0.33.0)
       if (d.review && typeof d.review === 'object') Object.keys(d.review).forEach((key) => { const r = cleanReview(d.review[key]); if (r) day.review[key] = r; });
@@ -1097,9 +1098,9 @@ function workReport(daysMap, settings, from, to, today, nowMin) {
   let total = 0, target = 0, targetSoFar = 0, weekendMinutes = 0, weekendDays = 0;
   for (let k = from; k <= to; k = addDays(k, 1)) {
     const wd = isoWeekday(k), p = (daysMap[k] || {}).presence || null;
-    const half = !!(daysMap[k] || {}).half, t = wd <= 5 && !inLeave(settings, k) ? (half ? Math.round(settings.workTarget / 2) : settings.workTarget) : 0;   // demi-journée : cible divisée par deux (0.45.0)
+    const dd = daysMap[k] || {}, half = !!dd.half, custom = Number.isInteger(dd.target) && dd.target >= 1 && dd.target <= 1440, t = wd <= 5 && !inLeave(settings, k) ? (custom ? dd.target : half ? Math.round(settings.workTarget / 2) : settings.workTarget) : 0;   // demi-journée : cible ÷ 2 (0.45.0) ; cible personnalisée du jour, prioritaire (0.46.0)
     const m = presenceNet(p, k === today ? live : null);
-    days.push({ date: k, weekday: wd, minutes: m, target: t, half: half, unclosed: !!(p && p.end === null && k !== today) });
+    days.push({ date: k, weekday: wd, minutes: m, target: t, half: half, custom: custom, unclosed: !!(p && p.end === null && k !== today) });
     total += m; target += t;
     if (k <= today) targetSoFar += t;
     if (wd > 5 && m > 0) { weekendMinutes += m; weekendDays++; }
@@ -1625,7 +1626,7 @@ function renderStats() {
       (wr.target ? '<p class="help" style="margin:0 0 8px">Cible à ce jour : ' + formatDuration(wr.targetSoFar) + ' · écart : <strong>' + signed(wr.balance) + '</strong></p>' : '');
     if (statsMode === 'week') {
       html += '<ul class="rows">' + wr.days.map((d) => '<li><span>' + DAY_SHORT[d.weekday] + ' ' + shortDate(d.date) + '</span><span class="v">' + formatDuration(d.minutes) +
-        (d.unclosed ? ' (départ non saisi)' : '') + (d.target ? ' / ' + formatDuration(d.target) + (d.half ? ' (demi-journée)' : '') + (d.date <= dateKey(new Date()) ? ' · ' + signed(d.minutes - d.target) : '') : (d.minutes ? ' · hors cible' : '')) + '</span></li>').join('') + '</ul>';
+        (d.unclosed ? ' (départ non saisi)' : '') + (d.target ? ' / ' + formatDuration(d.target) + (d.custom ? ' (journée personnalisée)' : d.half ? ' (demi-journée)' : '') + (d.date <= dateKey(new Date()) ? ' · ' + signed(d.minutes - d.target) : '') : (d.minutes ? ' · hors cible' : '')) + '</span></li>').join('') + '</ul>';
     }
     if (statsMode !== 'day') html += '<p class="help" style="margin:8px 0 0">Week-end travaillé : ' + (wr.weekendDays ? plural(wr.weekendDays, 'jour', 'jours') + ' · ' + formatDuration(wr.weekendMinutes) : 'aucun') + '.</p>';
     html += '</div>';
@@ -1847,7 +1848,9 @@ function renderDay() {
   head += '<label class="field profsel"><span class="lbl">Profil de la journée</span><select id="day-profile"><option value="">' + esc(habitual.name) + ' (habituel) · ' + hoursOf(habitual) + '</option>' +
     current.profiles.filter((p) => p.id !== habitual.id).map((p) => '<option value="' + esc(p.id) + '"' + (dayProf === p.id ? ' selected' : '') + '>' + esc(p.name) + ' · ' + hoursOf(p) + '</option>').join('') + '</select></label>' +
     (build.profile.note && !dayProf ? '<p class="hours-help">' + esc(build.profile.note) + '</p>' : '');
-  head += '<label class="field profsel"><span class="lbl">Durée de la journée</span><select id="day-half"><option value="full">Journée entière</option><option value="half"' + (((daysData.days[selectedDate] || {}).half) ? ' selected' : '') + '>Demi-journée (cible de présence divisée par deux)</option></select></label>';   // 0.45.0
+  const dayRec = daysData.days[selectedDate] || {}, dayHalfMode = Number.isInteger(dayRec.target) ? 'custom' : dayRec.half ? 'half' : 'full';
+  head += '<label class="field profsel"><span class="lbl">Durée de la journée</span><select id="day-half"><option value="full">Journée entière</option><option value="half"' + (dayHalfMode === 'half' ? ' selected' : '') + '>Demi-journée (cible de présence divisée par deux)</option><option value="custom"' + (dayHalfMode === 'custom' ? ' selected' : '') + '>Journée personnalisée (cible à saisir)</option></select></label>' +
+    (dayHalfMode === 'custom' ? '<label class="field"><span class="lbl">Cible de présence du jour, pauses retirées (h:min)</span><input ' + TIME_ATTRS + ' data-kind="time" id="day-target" value="' + formatTime((daysData.days[selectedDate] || {}).target) + '"></label>' : '');   // 0.45.0 ; journée personnalisée 0.46.0
   const wrk = workReport(daysData.days, current, selectedDate, selectedDate, selectedDate, dayNow()), wd1 = wrk.days[0];
   if (wrk.enabled && (wd1.target > 0 || wd1.minutes > 0)) {          // « Présence du jour » : juste sous le profil de la journée (0.41.0)
     head += '<div class="workbar' + (wd1.target && wd1.minutes > wd1.target ? ' over' : '') + '"><span>Présence du jour<small>' + (dayNow() !== null && (daysData.days[selectedDate] || {}).presence && !daysData.days[selectedDate].presence.end ? 'présence en cours' : 'présence au travail') + '</small></span><strong>' + formatDuration(wd1.minutes) +
@@ -2953,8 +2956,16 @@ function bindDayEvents() {
     if (e.target.dataset && e.target.dataset.trip && ['leave', 'home'].includes(e.target.dataset.trip)) { tripEdit(e.target.dataset.trip, e.target.value); return; }
     if (e.target.id === 'day-half') {
       const day = ensureDay();
-      day.half = e.target.value === 'half';
+      const mode = e.target.value;
+      day.half = mode === 'half';
+      day.target = mode === 'custom' ? (Number.isInteger(day.target) ? day.target : current.workTarget) : null;   // 0.46.0 : on part de la cible habituelle, à modifier
       persistDays();
+      renderDay();
+      return;
+    }
+    if (e.target.id === 'day-target') {   // cible de présence personnalisée du jour (0.46.0)
+      const day = ensureDay(), v = parseTime(e.target.value);
+      if (v !== null && v >= 1) { day.target = v; day.half = false; persistDays(); }
       renderDay();
       return;
     }
@@ -3639,7 +3650,7 @@ function init() {
   setInterval(() => {
     renderBackupBanner();                                  // le bandeau suit le changement de jour, quel que soit l'onglet
     refreshRecapNow();                                     // la ligne « maintenant » avance
-    if (!$('#panel-day').hidden && !panelOpen && reviewPick === null && document.activeElement.id !== 'day-profile' && document.activeElement.id !== 'day-half' && !(document.activeElement.dataset && document.activeElement.dataset.pres) && dayNow() !== null) renderDay();
+    if (!$('#panel-day').hidden && !panelOpen && reviewPick === null && document.activeElement.id !== 'day-profile' && document.activeElement.id !== 'day-half' && document.activeElement.id !== 'day-target' && !(document.activeElement.dataset && document.activeElement.dataset.pres) && dayNow() !== null) renderDay();
   }, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshRecapNow(); renderBackupBanner(); } });   // retour dans l'app après une mise en veille : l'heure affichée est rattrapée tout de suite
   window.addEventListener('pageshow', () => { refreshRecapNow(); });

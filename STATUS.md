@@ -380,3 +380,7 @@ Vérifié côté code (`tests/test_coupure_presence.py`, 16 vérifications, cont
 ## 0.45.0 — demi-journée — livré, à valider sur appareil
 
 Liste « Durée de la journée » (journée entière / demi-journée) sous le profil de la journée : la cible de présence du jour est divisée par deux. Test : `tests/test_demi_journee.py`.
+
+## 0.46.0 — journée personnalisée — livré, à valider sur appareil
+
+« Fini » veut dire, sur l'iPhone : dans « Durée de la journée », le choix « Journée personnalisée » affiche un champ « Cible de présence du jour, pauses retirées (h:min) » ; saisis 06:00, la barre « Présence du jour » affiche « / 6 h » et « Il reste… » suit. Le choix reste après fermeture de l'app ; repasser en journée entière ou demi-journée retire la cible. Test : `tests/test_journee_personnalisee.py`.

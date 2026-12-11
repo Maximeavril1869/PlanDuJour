@@ -19,6 +19,7 @@ Le script affiche `OK` ou `ECHEC` pour chaque vérification et se termine par le
 | Fichier | Vérifie |
 |---|---|
 | `test_demi_journee.py` | Demi-journée : cible de présence divisée par deux, liste « Durée de la journée », barre du jour, conservation au rechargement |
+| `test_journee_personnalisee.py` | Journée personnalisée : cible saisie à la main, priorité sur la demi-journée, valeur invalide, conservation au rechargement, week-end sans cible |
 | `test_chronos_simultanes.py` | Plusieurs tâches sans heure en même temps : barres « en cours », sous-activités, bloc à heure fixe, Pause |
 | `test_ordre_jour.py` | Page du jour : « Présence du jour » juste sous le profil, puis « Départ et retour », puis « Présence au travail » ; carte « Tâches » (Jour et Récap) |
 | `test_reinitialisation.py` | Réinitialisation : confirmation par mot, réglages vierges, effacement des jours et des copies, rechargement, ajout d'un bloc dans l'app vierge |
