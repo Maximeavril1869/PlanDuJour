@@ -361,7 +361,7 @@ header.app-header h1,.card h2{font-family:"Arial Rounded MT Bold","Avenir Next",
 'use strict';
 
 // ==== 1. CONFIG ====
-const APP_VERSION = '0.46.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
+const APP_VERSION = '0.47.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
 const DEFAULT_CARRY = ['act-sax', 'act-menage', 'act-concentration'];   // « À reporter » coché par défaut (réglages sans ce champ)
 const DATA_VERSION = 3;               // réglages : 1 = lot 1, 2 = lot 2, 3 = activités uniques
 const STORAGE_KEY = 'plandujour.reglages';
@@ -1008,7 +1008,7 @@ function buildDay(settings, dayData, weekday, nowMin, past, date) {
 }
 
 // Temps réels terminés (blocs ou segments de sous-activités) des jours de `from` à `to`. Les blocs ratés ou non terminés sont ignorés.
-function timeEntries(daysMap, settings, from, to) {
+function timeEntries(daysMap, settings, from, to, live) {
   const names = {}, cats = {}, childNames = {};
   settings.activities.forEach((a) => { names['act:' + a.id] = a.name; cats['act:' + a.id] = a.cat || null; (a.children || []).forEach((c) => { childNames[c.id] = c.name; }); });
   const out = [];
@@ -1020,13 +1020,16 @@ function timeEntries(daysMap, settings, from, to) {
     const segs = d.segs || {};
     Object.keys(d.real).concat(Object.keys(segs).filter((x) => !(x in d.real))).forEach((key) => {
       const name = nm[key] || 'Activité supprimée', cat = ct[key] || null;
+      // `live` = { date, now } : un chrono encore ouvert ce jour-là compte jusqu'à l'heure du moment (temps de travail, 0.47.0).
+      const endOf = (start, end) => (end !== null ? end : live && live.date === k && live.now > start ? live.now : null);
       if (segs[key] && segs[key].length) {
-        segs[key].forEach((g) => { if (g.end !== null) out.push({ date: k, key: key, name: name, cat: cat, child: g.cid === '' ? (g.name || null) : (childNames[g.cid] || 'Sous-activité supprimée'), minutes: g.end - g.start, start: g.start, end: g.end }); });
+        segs[key].forEach((g) => { const e = endOf(g.start, g.end); if (e !== null) out.push({ date: k, key: key, name: name, cat: cat, child: g.cid === '' ? (g.name || null) : (childNames[g.cid] || 'Sous-activité supprimée'), minutes: e - g.start, start: g.start, end: e }); });
         return;
       }
       const r = d.real[key];
-      if (!r || r.missed || r.start === null || r.end === null) return;
-      out.push({ date: k, key: key, name: name, cat: cat, child: null, minutes: r.end - r.start, start: r.start, end: r.end });
+      if (!r || r.missed || r.start === null) return;
+      const e = endOf(r.start, r.end);
+      if (e !== null) out.push({ date: k, key: key, name: name, cat: cat, child: null, minutes: e - r.start, start: r.start, end: e });
     });
   });
   // Avancement de la journée : un bloc à heure fixe, passé, sans « à confirmer », ni raté ni reporté, compte à sa durée prévue même sans chrono.
@@ -1091,21 +1094,47 @@ function statsTree(entries, settings) {
   return out;
 }
 // Suivi du temps de travail : minutes travaillées (catégories marquées « travail ») jour par jour, face à la cible (lundi–vendredi, hors congé).
+// Un trajet (nom de l'activité ou d'une de ses catégories) ne compte jamais comme travail hors présence, même rangé en « Travail ».
+function isTrip(settings, name, cat) { return /(^|[^a-zà-ÿ])trajets?($|[^a-zà-ÿ])/i.test(name + ' ' + catPath(settings.categories, cat)); }
+// Minutes couvertes par des intervalles [début, fin] : une même minute n'est comptée qu'une fois.
+function unionMinutes(spans) {
+  let total = 0, end = -1;
+  spans.slice().sort((a, b) => a[0] - b[0]).forEach((x) => { if (x[1] > end) { total += x[1] - Math.max(x[0], end); end = x[1]; } });
+  return total;
+}
+// Présence nette sous forme d'intervalles (les pauses découpent la fenêtre).
+function presenceSpans(p, now) {
+  const w = presenceWindow(p, now);
+  if (!w) return [];
+  let spans = [w];
+  p.pauses.forEach((g) => {
+    const a = g.start, b = g.end !== null ? g.end : w[1];
+    if (b <= a) return;
+    spans = [].concat.apply([], spans.map((x) => [[x[0], Math.min(x[1], a)], [Math.max(x[0], b), x[1]]].filter((y) => y[1] > y[0])));
+  });
+  return spans;
+}
 function workReport(daysMap, settings, from, to, today, nowMin) {
-  // Temps de travail = temps de présence net (pauses retirées), comme une badgeuse ; la présence ouverte d'aujourd'hui compte en direct.
+  // Temps de travail (0.47.0) = présence nette des pauses + activités de statut « Travail » faites hors de cette présence (avant, après, pendant une
+  // pause, week-end, congé), trajets exclus. Rien n'est compté deux fois. La présence et les chronos ouverts d'aujourd'hui comptent en direct.
   const live = nowMin === undefined ? null : nowMin;
+  const acts = {};
+  timeEntries(daysMap, settings, from, to, live === null ? null : { date: today, now: live }).forEach((e) => {
+    if (catKind(settings.categories, e.cat) !== 'work' || isTrip(settings, e.name, e.cat) || !(e.end > e.start)) return;
+    (acts[e.date] = acts[e.date] || []).push([e.start, e.end]);
+  });
   const days = [];
   let total = 0, target = 0, targetSoFar = 0, weekendMinutes = 0, weekendDays = 0;
   for (let k = from; k <= to; k = addDays(k, 1)) {
     const wd = isoWeekday(k), p = (daysMap[k] || {}).presence || null;
     const dd = daysMap[k] || {}, half = !!dd.half, custom = Number.isInteger(dd.target) && dd.target >= 1 && dd.target <= 1440, t = wd <= 5 && !inLeave(settings, k) ? (custom ? dd.target : half ? Math.round(settings.workTarget / 2) : settings.workTarget) : 0;   // demi-journée : cible ÷ 2 (0.45.0) ; cible personnalisée du jour, prioritaire (0.46.0)
-    const m = presenceNet(p, k === today ? live : null);
-    days.push({ date: k, weekday: wd, minutes: m, target: t, half: half, custom: custom, unclosed: !!(p && p.end === null && k !== today) });
+    const spans = presenceSpans(p, k === today ? live : null), pres = unionMinutes(spans), m = unionMinutes(spans.concat(acts[k] || []));
+    days.push({ date: k, weekday: wd, minutes: m, outside: m - pres, target: t, half: half, custom: custom, unclosed: !!(p && p.end === null && k !== today) });
     total += m; target += t;
     if (k <= today) targetSoFar += t;
     if (wd > 5 && m > 0) { weekendMinutes += m; weekendDays++; }
   }
-  return { enabled: true, days: days, total: total, target: target, targetSoFar: targetSoFar, balance: total - targetSoFar, weekendMinutes: weekendMinutes, weekendDays: weekendDays };
+  return { enabled: true, days: days, total: total, outside: days.reduce((n, d) => n + d.outside, 0), target: target, targetSoFar: targetSoFar, balance: total - targetSoFar, weekendMinutes: weekendMinutes, weekendDays: weekendDays };
 }
 function statsRange(mode, anchor) {
   if (mode === 'day') return { from: anchor, to: anchor };
@@ -1503,7 +1532,7 @@ function renderForm(s) {
       '<button type="button" class="btn" data-action="add-prof">+ Ajouter un profil</button></details>' +
     leaveCardHtml(s) +
     '<details class="card fold" data-fid="card-cats"' + (foldClosed.has('card-cats') ? '' : ' open') + '><summary><h2>Catégories et travail</h2></summary>' +
-      '<p class="help">Une catégorie regroupe des activités dans les Stats. Range une catégorie « Dans » une autre pour faire des niveaux (jusqu’à 8) : chaque catégorie est un menu qui contient ses sous-catégories. Le <strong>statut</strong> (Travail, Perso ou Hors) se choisit sur la catégorie de niveau supérieur ; ses sous-catégories le reprennent. « Hors » = ni travail ni perso (les trajets, par exemple), comme une activité sans catégorie. Une modification se range au bon endroit à l’enregistrement. Le temps de travail suivi vient de la présence, pas du statut. Une activité (ou un bloc ponctuel) prend sa catégorie dans son éditeur.</p>' +
+      '<p class="help">Une catégorie regroupe des activités dans les Stats. Range une catégorie « Dans » une autre pour faire des niveaux (jusqu’à 8) : chaque catégorie est un menu qui contient ses sous-catégories. Le <strong>statut</strong> (Travail, Perso ou Hors) se choisit sur la catégorie de niveau supérieur ; ses sous-catégories le reprennent. « Hors » = ni travail ni perso (les trajets, par exemple), comme une activité sans catégorie. Une modification se range au bon endroit à l’enregistrement. Le temps de travail = la présence, plus les activités au statut Travail faites en dehors d’elle (trajets exclus). Une activité (ou un bloc ponctuel) prend sa catégorie dans son éditeur.</p>' +
       '<div id="cats-list">' + catGroupsHtml(s.categories) + '</div>' +
       '<button type="button" class="btn" data-action="add-cat">+ Catégorie</button>' +
       '<div class="rowgrid" style="margin-top:12px"><label class="field"><span class="lbl">Travail par jour, lundi–vendredi (h:min)</span><input ' + TIME_ATTRS + ' data-kind="time" data-w="target" value="' + esc(formatTime(s.workTarget)) + '"><span class="err" hidden></span></label></div></details>' +
@@ -1622,17 +1651,18 @@ function renderStats() {
     '<div class="daytools"><button type="button" class="btn" data-stats-nav="today">Aujourd’hui</button></div>';
   const wr = workReport(daysData.days, current, range.from, range.to, dateKey(new Date()), nowMinutes());
   if (wr.enabled) {
-    html += '<div class="card"><h2>Présence au travail <span class="v">· ' + formatDuration(wr.total) + (wr.target ? ' sur ' + formatDuration(wr.target) : ' · jour sans cible') + '</span></h2>' +
+    html += '<div class="card"><h2>Temps de travail <span class="v">· ' + formatDuration(wr.total) + (wr.target ? ' sur ' + formatDuration(wr.target) : ' · jour sans cible') + '</span></h2>' +
+      (wr.outside ? '<p class="help" style="margin:0 0 8px">Dont hors présence : <strong>' + formatDuration(wr.outside) + '</strong></p>' : '') +
       (wr.target ? '<p class="help" style="margin:0 0 8px">Cible à ce jour : ' + formatDuration(wr.targetSoFar) + ' · écart : <strong>' + signed(wr.balance) + '</strong></p>' : '');
     if (statsMode === 'week') {
       html += '<ul class="rows">' + wr.days.map((d) => '<li><span>' + DAY_SHORT[d.weekday] + ' ' + shortDate(d.date) + '</span><span class="v">' + formatDuration(d.minutes) +
-        (d.unclosed ? ' (départ non saisi)' : '') + (d.target ? ' / ' + formatDuration(d.target) + (d.custom ? ' (journée personnalisée)' : d.half ? ' (demi-journée)' : '') + (d.date <= dateKey(new Date()) ? ' · ' + signed(d.minutes - d.target) : '') : (d.minutes ? ' · hors cible' : '')) + '</span></li>').join('') + '</ul>';
+        (d.outside ? ' (dont ' + formatDuration(d.outside) + ' hors présence)' : '') + (d.unclosed ? ' (départ non saisi)' : '') + (d.target ? ' / ' + formatDuration(d.target) + (d.custom ? ' (journée personnalisée)' : d.half ? ' (demi-journée)' : '') + (d.date <= dateKey(new Date()) ? ' · ' + signed(d.minutes - d.target) : '') : (d.minutes ? ' · hors cible' : '')) + '</span></li>').join('') + '</ul>';
     }
     if (statsMode !== 'day') html += '<p class="help" style="margin:8px 0 0">Week-end travaillé : ' + (wr.weekendDays ? plural(wr.weekendDays, 'jour', 'jours') + ' · ' + formatDuration(wr.weekendMinutes) : 'aucun') + '.</p>';
     html += '</div>';
   }
   if (st.rows.length) html += '<div class="card stree"><h2>Par catégorie</h2>' + KIND_ORDER.map((k) => statsKindHtml(st.kinds[k])).join('') +
-    '<p class="help" style="margin:10px 0 0">Le statut (Travail, Perso, Hors) vient des catégories de Réglages ; une activité sans catégorie est « Hors ». Chaque niveau affiche le total de ce qu’il contient. Ce temps est celui des activités, pas la présence au travail.</p></div>';
+    '<p class="help" style="margin:10px 0 0">Le statut (Travail, Perso, Hors) vient des catégories de Réglages ; une activité sans catégorie est « Hors ». Chaque niveau affiche le total de ce qu’il contient. Ce temps est celui des activités ; le temps de travail ajoute à la présence les activités « Travail » faites en dehors (hors trajets).</p></div>';
   if (!st.rows.length) {
     html += '<div class="card"><p class="help" style="margin:0">Aucune heure réelle sur cette période. Les heures viennent du chrono ou des heures réelles saisies sur la page du jour.</p></div>';
   } else {
@@ -1853,7 +1883,7 @@ function renderDay() {
     (dayHalfMode === 'custom' ? '<label class="field"><span class="lbl">Cible de présence du jour, pauses retirées (h:min)</span><input ' + TIME_ATTRS + ' data-kind="time" id="day-target" value="' + formatTime((daysData.days[selectedDate] || {}).target) + '"></label>' : '');   // 0.45.0 ; journée personnalisée 0.46.0
   const wrk = workReport(daysData.days, current, selectedDate, selectedDate, selectedDate, dayNow()), wd1 = wrk.days[0];
   if (wrk.enabled && (wd1.target > 0 || wd1.minutes > 0)) {          // « Présence du jour » : juste sous le profil de la journée (0.41.0)
-    head += '<div class="workbar' + (wd1.target && wd1.minutes > wd1.target ? ' over' : '') + '"><span>Présence du jour<small>' + (dayNow() !== null && (daysData.days[selectedDate] || {}).presence && !daysData.days[selectedDate].presence.end ? 'présence en cours' : 'présence au travail') + '</small></span><strong>' + formatDuration(wd1.minutes) +
+    head += '<div class="workbar' + (wd1.target && wd1.minutes > wd1.target ? ' over' : '') + '"><span>Travail du jour<small>' + (wd1.outside ? 'dont ' + formatDuration(wd1.outside) + ' hors présence' : dayNow() !== null && (daysData.days[selectedDate] || {}).presence && !daysData.days[selectedDate].presence.end ? 'présence en cours' : 'présence au travail') + '</small></span><strong>' + formatDuration(wd1.minutes) +
       (wd1.target ? ' / ' + formatDuration(wd1.target) : '') + '</strong></div>' +
       (wd1.target ? '<p class="hours-help" style="margin:0 0 6px">' + (wd1.minutes >= wd1.target ? 'Cible atteinte (' + signed(wd1.minutes - wd1.target) + ').' : 'Il reste ' + formatDuration(wd1.target - wd1.minutes) + '.') + '</p>' : '<p class="hours-help" style="margin:0 0 6px">Jour sans cible : tout est du hors-horaires.</p>');
   }

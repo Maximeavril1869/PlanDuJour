@@ -510,3 +510,11 @@ Toute carte ou ligne repliable est **fermée à l'ouverture de l'app** : Réglag
 - `workReport` : `target` du jour = `day.target` s'il existe, sinon `workTarget / 2` si `half`, sinon `workTarget`. Toujours 0 le week-end et en congé. `days[i].custom` indique une cible personnalisée.
 - Liste `#day-half` : `full` / `half` / `custom`. `custom` initialise `target` à `workTarget` (cible habituelle, pas de valeur imposée) et affiche `#day-target` (h:min, `parseTime`) ; saisie invalide ou nulle : valeur précédente conservée. `full` et `half` remettent `target` à `null`.
 - Test : `tests/test_journee_personnalisee.py`.
+
+## 61. Travail hors présence (0.47.0)
+- Temps de travail d'un jour = **union** des intervalles de présence nette et des activités de statut « Travail » (`catKind`), via `timeEntries` (chrono, heures saisies, passages, blocs à heure fixe passés). Une minute n'est jamais comptée deux fois.
+- Trajets exclus : mot « trajet(s) » dans le nom de l'activité ou le chemin de sa catégorie (`isTrip`), même si le statut est « Travail ».
+- Compté aussi pendant une pause, le week-end et en congé (cible 0 ces jours-là).
+- Chrono ouvert : compté jusqu'à l'heure du moment pour aujourd'hui seulement.
+- `days[i].outside` et `outside` : minutes hors présence.
+- Test : `tests/test_travail_hors_presence.py`.

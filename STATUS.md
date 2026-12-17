@@ -1,6 +1,6 @@
 # STATUS — Plan du jour
 
-Version actuelle : **0.42.0**. Règles de travail : voir `CONVENTIONS.md`. Journal daté : voir `CARNET.md`. Le tableau ci-dessous s'arrête au lot 4 ; les lots 5 à 9 et les correctifs suivants sont décrits plus bas, version par version.
+Version actuelle : **0.47.0**. Règles de travail : voir `CONVENTIONS.md`. Journal daté : voir `CARNET.md`. Le tableau ci-dessous s'arrête au lot 4 ; les lots 5 à 9 et les correctifs suivants sont décrits plus bas, version par version.
 
 ## Lots
 
@@ -384,3 +384,11 @@ Liste « Durée de la journée » (journée entière / demi-journée) sous le pr
 ## 0.46.0 — journée personnalisée — livré, à valider sur appareil
 
 « Fini » veut dire, sur l'iPhone : dans « Durée de la journée », le choix « Journée personnalisée » affiche un champ « Cible de présence du jour, pauses retirées (h:min) » ; saisis 06:00, la barre « Présence du jour » affiche « / 6 h » et « Il reste… » suit. Le choix reste après fermeture de l'app ; repasser en journée entière ou demi-journée retire la cible. Test : `tests/test_journee_personnalisee.py`.
+
+## 0.43.0 — identité visuelle « Forêt sombre » — livré, à valider sur appareil
+
+Palette sombre propre à l'app (voir ARCHITECTURE, « Identité visuelle »).
+
+## 0.47.0 — travail hors présence — livré, à valider sur appareil
+
+« Fini » veut dire, sur l'iPhone : je lance une tâche « Travail » avant d'arriver au bureau, la barre « Travail du jour » avance et affiche « dont … hors présence » ; à l'arrivée, rien n'est compté deux fois ; les Stats affichent le même total face à la cible ; un trajet ou une activité Perso n'ajoute rien.

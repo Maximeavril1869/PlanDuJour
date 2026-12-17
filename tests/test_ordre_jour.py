@@ -1,5 +1,5 @@
 """Tests : ordre de la page du jour et libellés (0.41.0). Heure simulée, aucune donnée réelle.
-- « Présence du jour » est juste sous « Profil de la journée », avant la carte « Présence au travail » ;
+- « Travail du jour » est juste sous « Profil de la journée », avant la carte « Présence au travail » ;
 - la carte « Sans heure » s'appelle « Tâches » (page du jour et Récap, semaine type).
 Lancer :  PYTHONDONTWRITEBYTECODE=1 python3 tests/test_ordre_jour.py
 """
@@ -25,13 +25,13 @@ def main():
         pg.goto(URL)
         seed_defaults(pg)
         pg.click('details[data-fid=card-pres] summary')
-        pg.click('[data-action=pres-in]')           # une présence enregistrée : la barre « Présence du jour » s'affiche
+        pg.click('[data-action=pres-in]')           # une présence enregistrée : la barre « Travail du jour » s'affiche
         pg.wait_for_timeout(200)
         print('Page du jour : ordre')
         o = pg.evaluate(ORDER)
-        check('« Présence du jour » est affichée', o['bar'] >= 0, o)
-        check('« Présence du jour » est juste après le profil de la journée', o['bar'] > o['prof'] >= 0 and o['bar'] - o['prof'] <= 2, o)
-        check('« Présence du jour » est avant « Départ et retour »', o['bar'] < o['trip'], o)
+        check('« Travail du jour » est affichée', o['bar'] >= 0, o)
+        check('« Travail du jour » est juste après le profil de la journée', o['bar'] > o['prof'] >= 0 and o['bar'] - o['prof'] <= 2, o)
+        check('« Travail du jour » est avant « Départ et retour »', o['bar'] < o['trip'], o)
         check('« Départ et retour » est avant « Présence au travail »', o['trip'] < o['pres'], o)
         print('Libellés « Tâches »')
         titles = pg.evaluate("() => [...document.querySelectorAll('#day-head summary h2')].map((h) => h.textContent)")

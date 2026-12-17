@@ -2,7 +2,7 @@
 
 Vue d'ensemble du fonctionnement de l'app. Les **règles de travail** sont dans [CONVENTIONS.md](CONVENTIONS.md), l'**avancement par lot** dans [STATUS.md](STATUS.md), l'**historique des opérations** dans [CARNET.md](CARNET.md).
 
-Version décrite : **0.35.1**.
+Version décrite : **0.47.0**.
 
 ## 1. Principe
 
@@ -25,7 +25,7 @@ flowchart LR
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Toute l'app (≈ 2 870 lignes) |
+| `index.html` | Toute l'app (≈ 3690 lignes) |
 | `sw.js` | Service worker : cache `plandujour-<version>`, hors ligne |
 | `manifest.json` | Manifeste PWA (nom, icônes, plein écran) |
 | `icon-180.png`, `icon-192.png`, `icon-512.png` | Icônes |
@@ -63,7 +63,7 @@ Quatre onglets : **Jour**, **Récapitulatif**, **Stats**, **Réglages**.
 |---|---|---|
 | Jour | Plan de la journée en frise (avec ligne « maintenant », qui porte le temps restant avant le prochain événement, calculé par `nextEvent` : début de bloc, repère ou coucher, 0.44.0 ; et lignes de repère : départ et retour de chez soi, arrivée, pauses et départ du travail), chrono, présence, départ et retour, sous-tâches, revue du jour, « Tâches » (ex-« Sans heure ») regroupées par catégorie | `renderDay` |
 | Récapitulatif | Recherche d’une tâche, puis semaine réelle (vrais profils, congés, reports) ou semaine type | `renderRecap` |
-| Stats | Jour / semaine / mois : travail (présence) face à 7 h 42, arbre Travail / Perso / Hors › catégories › activités avec un total à chaque niveau (0.24.0), puis par activité | `renderStats`, `statsTree` |
+| Stats | Jour / semaine / mois : temps de travail (présence + travail hors présence) face à la cible du jour, arbre Travail / Perso / Hors › catégories › activités avec un total à chaque niveau (0.24.0), puis par activité | `renderStats`, `statsTree` |
 | Réglages | Profils, congés, activités, catégories, tâches habituelles, sauvegarde, export calendrier | éditeurs de la section 6 |
 
 **Pliage.** Trois niveaux de menus repliables, tous fermés au départ, état conservé en mémoire seulement : les cartes (`details.card.fold`, état dans `foldClosed` pour Réglages), les lignes d'un éditeur (`details.rowfold`, `openRows`) et, depuis la 0.21.0, les groupes de catégorie (`details.grp`) dans « Sans heure » (`sansCatOpen`), « Activités » et « Tâches habituelles » (`openRows`). Voir CONVENTIONS §32 et §35. **Arbre des catégories** (0.23.0) : chaque catégorie porte un `parent` optionnel (un seul), profondeur ≤ 8, chemin « A › B » calculé par `catPath` ; voir CONVENTIONS §37. **Statuts** (0.23.1) : Travail / Perso / Hors portés par la racine et hérités par les descendantes (`catKind`) ; dans Réglages, trois menus de statut contenant un menu par catégorie, imbriqués (§38). **Stats en arbre** (0.24.0) : `statsTree` renvoie trois statuts, leurs catégories imbriquées et un total à chaque niveau (§39).
@@ -127,15 +127,17 @@ flowchart TD
   J --> TE[timeEntries]
   R --> TE
   TE --> ST[statsFor : par activité et catégorie]
-  J --> WR[workReport : présence nette vs cible]
+  TE --> WR[workReport : présence + Travail hors présence vs cible]
+  J --> WR
   ST --> VS[renderStats]
   WR --> VS
 ```
 
 - **Profil du jour** : choix manuel pour le jour, sinon congé (si la date est dans une période), sinon le profil dont les jours contiennent le jour de la semaine, sinon le premier.
 - **Comportement d'un bloc** : `fixed` (heure fixe), `flex` (glisse si ce qui précède déborde), `free` (sans heure, lancé au chrono ; sans sous-activité, refaisable plusieurs fois par jour en « passages »).
-- **Chrono** : un seul chrono d'activité à la fois (`closeRunning`) ; la présence au travail est un chrono à part, en parallèle.
-- **Temps de travail** : uniquement la présence nette des pauses, comparée à la cible (462 min = 7 h 42), du lundi au vendredi hors congés.
+- **Chrono** : un seul chrono d'activité à la fois, sauf les tâches sans heure (`closeRunning`) ; la présence au travail est un chrono à part, en parallèle.
+- **Temps de travail** (0.47.0) : union de la présence nette des pauses et des activités de statut « Travail » faites en dehors (trajets exclus, `isTrip`), comparée à la cible du jour (7 h 42, demi-journée ou personnalisée), du lundi au vendredi hors congés ; le week-end et en congé la cible est 0.
+- **Bas de l'écran** (0.38.0, 0.39.0) : « À confirmer » et blocs en cours fixés au-dessus des onglets. **Chronos** (0.42.0) : plusieurs tâches sans heure peuvent tourner ensemble. **Recherche** (0.40.0, 0.41.0) : dans le Récap, prévu et fait séparés.
 
 ## 7. Échanges avec l'extérieur
 

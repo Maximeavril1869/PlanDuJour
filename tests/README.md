@@ -18,6 +18,7 @@ Le script affiche `OK` ou `ECHEC` pour chaque vérification et se termine par le
 
 | Fichier | Vérifie |
 |---|---|
+| `test_travail_hors_presence.py` | Travail hors présence (0.47.0) : ajout avant, après et pendant une pause, pas de double compte, Perso et trajets exclus, week-end, chrono en cours ou oublié, bloc à heure fixe, barre « Travail du jour » |
 | `test_demi_journee.py` | Demi-journée : cible de présence divisée par deux, liste « Durée de la journée », barre du jour, conservation au rechargement |
 | `test_journee_personnalisee.py` | Journée personnalisée : cible saisie à la main, priorité sur la demi-journée, valeur invalide, conservation au rechargement, week-end sans cible |
 | `test_chronos_simultanes.py` | Plusieurs tâches sans heure en même temps : barres « en cours », sous-activités, bloc à heure fixe, Pause |
@@ -54,3 +55,4 @@ Le script affiche `OK` ou `ECHEC` pour chaque vérification et se termine par le
 - Depuis la 0.31.1 l'app démarre **vierge** : un test qui a besoin des anciens profils ou activités les enregistre avec `seed_defaults(pg)` (`tests/test_calendrier.py`).
 - Les tests lisent le stockage du navigateur (`localStorage`) ; chaque test démarre avec un navigateur vierge.
 - Les anciens fichiers `test_lot*.js` cités dans `STATUS.md` et `CONVENTIONS.md` ne sont pas dans le dépôt ; ces tests-ci les remplacent progressivement, un domaine à la fois.
+
