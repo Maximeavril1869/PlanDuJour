@@ -339,6 +339,10 @@ Voir aussi : [STATUS.md](STATUS.md) (état par lot), [ARCHITECTURE.md](ARCHITECT
 - `f40a66f` **Lot 3** : sous-tâches, blocs à confirmer et détente permanente.
 - `126d404` **Lot 3 bis** : reporter ce qui n'a pas été fait (revue du jour).
 
+## 2026-12-26 — 0.47.1 : plus de zoom au double appui
+
+- Correction : un double appui zoomait l’écran sur iPhone. `touch-action: manipulation` posé sur tous les éléments, et garde sur `touchend` (le second appui est rejoué en clic).
+
 ## Règle de tenue
 
 À chaque session : ajouter une entrée datée en haut de ce fichier (ce qui a été fait, constats, décisions, questions ouvertes), mettre à jour « Où en est le projet », et relier le commit correspondant. `STATUS.md` reste l'état par lot ; ce carnet est le journal chronologique.

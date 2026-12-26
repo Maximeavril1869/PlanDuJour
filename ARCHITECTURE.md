@@ -205,3 +205,7 @@ Palette « Forêt sombre » (mode sombre uniquement, iPhone et iPad Pro toujours
 
 Emplacement : bloc `:root` de `index.html` (variables `--bg`, `--card`, `--ink`, `--accent`…).
 Polices : Avenir Next (texte), Arial Rounded MT Bold (titres) (système iOS, rien n'est chargé depuis le réseau).
+
+## Tactile
+
+Pas de zoom au double appui : style et garde dans le `<head>` de chaque page.

@@ -278,6 +278,19 @@ input[type=date] { min-width: 0; max-width: 100%; }
 body{font-family:"Avenir Next","Helvetica Neue",-apple-system,system-ui,sans-serif}
 header.app-header h1,.card h2{font-family:"Arial Rounded MT Bold","Avenir Next",-apple-system,sans-serif;font-weight:400}
 </style>
+<style>*{touch-action:manipulation}</style>
+<script>
+/* Pas de zoom au double appui (iPhone) : le second appui rapproché est annulé puis rejoué en clic. */
+(function(){var t=0,x=0,y=0,sx=0,sy=0,deux=false;
+document.addEventListener('touchstart',function(e){deux=e.touches.length>1;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',function(e){var p=e.changedTouches[0],n=Date.now(),c=e.target,
+double=!deux&&n-t<350&&Math.abs(p.clientX-x)<40&&Math.abs(p.clientY-y)<40&&Math.abs(p.clientX-sx)<10&&Math.abs(p.clientY-sy)<10;
+t=n;x=p.clientX;y=p.clientY;
+if(!double||!e.cancelable||!c.closest||c.closest('input,textarea,select,label,a,[disabled],[contenteditable]'))return;
+e.preventDefault();
+c.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:p.clientX,clientY:p.clientY}));
+},{passive:false});})();
+</script>
 </head>
 <body>
 <header class="app-header">
@@ -361,7 +374,7 @@ header.app-header h1,.card h2{font-family:"Arial Rounded MT Bold","Avenir Next",
 'use strict';
 
 // ==== 1. CONFIG ====
-const APP_VERSION = '0.47.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
+const APP_VERSION = '0.47.1';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
 const DEFAULT_CARRY = ['act-sax', 'act-menage', 'act-concentration'];   // « À reporter » coché par défaut (réglages sans ce champ)
 const DATA_VERSION = 3;               // réglages : 1 = lot 1, 2 = lot 2, 3 = activités uniques
 const STORAGE_KEY = 'plandujour.reglages';
@@ -1020,7 +1033,7 @@ function timeEntries(daysMap, settings, from, to, live) {
     const segs = d.segs || {};
     Object.keys(d.real).concat(Object.keys(segs).filter((x) => !(x in d.real))).forEach((key) => {
       const name = nm[key] || 'Activité supprimée', cat = ct[key] || null;
-      // `live` = { date, now } : un chrono encore ouvert ce jour-là compte jusqu'à l'heure du moment (temps de travail, 0.47.0).
+      // `live` = { date, now } : un chrono encore ouvert ce jour-là compte jusqu'à l'heure du moment (temps de travail, 0.47.1).
       const endOf = (start, end) => (end !== null ? end : live && live.date === k && live.now > start ? live.now : null);
       if (segs[key] && segs[key].length) {
         segs[key].forEach((g) => { const e = endOf(g.start, g.end); if (e !== null) out.push({ date: k, key: key, name: name, cat: cat, child: g.cid === '' ? (g.name || null) : (childNames[g.cid] || 'Sous-activité supprimée'), minutes: e - g.start, start: g.start, end: e }); });
@@ -1115,7 +1128,7 @@ function presenceSpans(p, now) {
   return spans;
 }
 function workReport(daysMap, settings, from, to, today, nowMin) {
-  // Temps de travail (0.47.0) = présence nette des pauses + activités de statut « Travail » faites hors de cette présence (avant, après, pendant une
+  // Temps de travail (0.47.1) = présence nette des pauses + activités de statut « Travail » faites hors de cette présence (avant, après, pendant une
   // pause, week-end, congé), trajets exclus. Rien n'est compté deux fois. La présence et les chronos ouverts d'aujourd'hui comptent en direct.
   const live = nowMin === undefined ? null : nowMin;
   const acts = {};
