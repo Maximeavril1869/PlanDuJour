@@ -1,6 +1,6 @@
 # STATUS — Plan du jour
 
-Version actuelle : **0.48.0**. Règles de travail : voir `CONVENTIONS.md`. Journal daté : voir `CARNET.md`. Le tableau ci-dessous s'arrête au lot 4 ; les lots 5 à 9 et les correctifs suivants sont décrits plus bas, version par version.
+Version actuelle : **0.49.0**. Règles de travail : voir `CONVENTIONS.md`. Journal daté : voir `CARNET.md`. Le tableau ci-dessous s'arrête au lot 4 ; les lots 5 à 9 et les correctifs suivants sont décrits plus bas, version par version.
 
 ## Lots
 
@@ -395,3 +395,6 @@ Palette sombre propre à l'app (voir ARCHITECTURE, « Identité visuelle »).
 
 ## 0.48.0 — sous-activités simultanées — livré, à valider sur appareil
 Fini quand : deux sous-activités d'une même tâche sans heure tournent ensemble, chacune avec son « Arrêter » ; le temps de travail ne compte qu'une fois la durée commune. Test : `tests/test_chronos_simultanes.py`.
+
+## 0.49.0 — « Je pars » envoie vers Raccourcis — livré, à valider sur iPhone
+Fini quand : toucher « Je pars » ouvre Raccourcis avec les blocs cochés des 7 jours à partir d'aujourd'hui. Test : `tests/test_raccourcis.py`.

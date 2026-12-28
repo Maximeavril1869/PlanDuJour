@@ -523,3 +523,7 @@ Toute carte ou ligne repliable est **fermée à l'ouverture de l'app** : Réglag
 - Tâches sans heure seulement : `segs[clé]` peut contenir plusieurs temps ouverts, de `cid` différents. ■ (bouton ou barre) n'arrête que sa sous-activité et la coche.
 - Chaque temps est compté en entier dans l'activité et les Stats ; `workReport` (union) ne compte la durée commune qu'une fois.
 - Pause et « Je pars » coupent toujours tout. Blocs à heure fixe ou prévue : inchangés.
+
+## 63. « Je pars » envoie vers Raccourcis (0.49.0)
+- Seul le bouton « Je pars » (présence) déclenche l'envoi, sur 7 jours à partir d'aujourd'hui ; la saisie à la main de l'heure de départ ne le fait pas.
+- L'appel reste synchrone depuis le toucher (exigence iOS pour le presse-papiers).

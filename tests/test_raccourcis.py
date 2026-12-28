@@ -53,6 +53,22 @@ def send(pg, period):
     return pg.evaluate("() => [window.__opened[0], window.__clip]")
 
 
+def test_je_pars(browser):
+    print('« Je pars » envoie vers Raccourcis')
+    pg = page(browser, [ponctuel('p1', 'Bloc a venir test', 840, 60, toCal=True)], tomorrow=[ponctuel('p5', 'Bloc demain test', 600, 60, toCal=True)])
+    pg.evaluate("() => { const d = JSON.parse(localStorage.getItem('plandujour.jours')); d.days['2026-11-03'].presence = { start: 480, end: null, pauses: [] }; localStorage.setItem('plandujour.jours', JSON.stringify(d)); }")
+    pg.reload()
+    pg.click('#tab-day')
+    pg.click('details:has([data-action=pres-out]) > summary')
+    pg.click('[data-action=pres-out]')
+    pg.wait_for_function("() => window.__opened.length > 0", timeout=3000)
+    data = json.loads(pg.evaluate("() => window.__clip"))
+    check('envoi sans passer par Réglages, sur 7 jours dès aujourd’hui', data['from'] == '2026-11-03T00:00:00' and data['to'] == '2026-11-09T23:59:00', data)
+    check('les blocs cochés d’aujourd’hui et de demain partent', sorted(e['title'] for e in data['events']) == ['Bloc a venir test', 'Bloc demain test'], data)
+    check('aucune erreur JavaScript', not pg.errors, pg.errors)
+    pg.close()
+
+
 def test_contenu(browser):
     print('Contenu envoyé')
     ps = [ponctuel('p1', 'Bloc a venir test', 840, 60, toCal=True), ponctuel('p2', 'Bloc termine test', 540, 60, toCal=True),
@@ -152,6 +168,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         test_contenu(browser)
+        test_je_pars(browser)
         test_periodes(browser)
         test_passages(browser)
         test_ids(browser)
