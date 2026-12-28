@@ -2,7 +2,7 @@
 
 Vue d'ensemble du fonctionnement de l'app. Les **règles de travail** sont dans [CONVENTIONS.md](CONVENTIONS.md), l'**avancement par lot** dans [STATUS.md](STATUS.md), l'**historique des opérations** dans [CARNET.md](CARNET.md).
 
-Version décrite : **0.47.0**.
+Version décrite : **0.48.0**.
 
 ## 1. Principe
 
@@ -135,7 +135,7 @@ flowchart TD
 
 - **Profil du jour** : choix manuel pour le jour, sinon congé (si la date est dans une période), sinon le profil dont les jours contiennent le jour de la semaine, sinon le premier.
 - **Comportement d'un bloc** : `fixed` (heure fixe), `flex` (glisse si ce qui précède déborde), `free` (sans heure, lancé au chrono ; sans sous-activité, refaisable plusieurs fois par jour en « passages »).
-- **Chrono** : un seul chrono d'activité à la fois, sauf les tâches sans heure (`closeRunning`) ; la présence au travail est un chrono à part, en parallèle.
+- **Chrono** : un seul chrono d'activité à la fois, sauf les tâches sans heure et leurs sous-activités, qui se cumulent (`closeForFreeStart`, 0.48.0) ; la présence au travail est un chrono à part, en parallèle.
 - **Temps de travail** (0.47.0) : union de la présence nette des pauses et des activités de statut « Travail » faites en dehors (trajets exclus, `isTrip`), comparée à la cible du jour (7 h 42, demi-journée ou personnalisée), du lundi au vendredi hors congés ; le week-end et en congé la cible est 0.
 - **Bas de l'écran** (0.38.0, 0.39.0) : « À confirmer » et blocs en cours fixés au-dessus des onglets. **Chronos** (0.42.0) : plusieurs tâches sans heure peuvent tourner ensemble. **Recherche** (0.40.0, 0.41.0) : dans le Récap, prévu et fait séparés.
 

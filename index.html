@@ -374,7 +374,7 @@ c.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window
 'use strict';
 
 // ==== 1. CONFIG ====
-const APP_VERSION = '0.47.1';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
+const APP_VERSION = '0.48.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
 const DEFAULT_CARRY = ['act-sax', 'act-menage', 'act-concentration'];   // « À reporter » coché par défaut (réglages sans ce champ)
 const DATA_VERSION = 3;               // réglages : 1 = lot 1, 2 = lot 2, 3 = activités uniques
 const STORAGE_KEY = 'plandujour.reglages';
@@ -1915,14 +1915,17 @@ function renderDay() {
   if (confHtml && !isToday) head += '<div class="card">' + confHtml + '</div>';
   let dock = isToday && confHtml ? '<div class="confbar card">' + confHtml + '</div>' : '';
   if (isToday) build.runningList.forEach((r) => {            // une barre par tâche en cours (plusieurs tâches sans heure peuvent tourner ensemble, 0.42.0)
-    const rseg = r.segs.find((g) => g.end === null), rkid = rseg && r.children.find((c) => c.id === rseg.cid), since = rseg ? rseg.start : r.start;
-    dock += '<div class="runbar"><div><strong>' + esc(r.name) + (rkid ? ' · ' + esc(rkid.name) : (rseg && rseg.name ? ' · ' + esc(rseg.name) : '')) + '</strong><small>en cours depuis ' + formatTime(since) + ' · ' + formatDuration(Math.max(0, dayNow() - since)) +
-      (r.mode === 'free' ? '' : ' (prévu ' + formatDuration(r.minutes) + ')') + '</small></div><button type="button" class="btn" data-action="stop" data-key="' + esc(r.key) + '">■ Arrêter</button></div>';
+    const opens = r.segs.filter((g) => g.end === null);
+    (opens.length ? opens : [null]).forEach((rseg) => {   // et une par sous-activité en cours (0.48.0)
+      const rkid = rseg && r.children.find((c) => c.id === rseg.cid), since = rseg ? rseg.start : r.start;
+      dock += '<div class="runbar"><div><strong>' + esc(r.name) + (rkid ? ' · ' + esc(rkid.name) : (rseg && rseg.name ? ' · ' + esc(rseg.name) : '')) + '</strong><small>en cours depuis ' + formatTime(since) + ' · ' + formatDuration(Math.max(0, dayNow() - since)) +
+        (r.mode === 'free' ? '' : ' (prévu ' + formatDuration(r.minutes) + ')') + '</small></div><button type="button" class="btn" data-action="stop" data-key="' + esc(r.key) + '"' + (rkid ? ' data-cid="' + esc(rkid.id) + '"' : '') + '>■ Arrêter</button></div>';
+    });
   });
   if (dock) head += '<div class="dock" id="day-dock">' + dock + '</div>';
   build.runningList.filter((rr) => rr.children.length).forEach((rr) => {
-    const ropen = rr.segs.find((g) => g.end === null);
-    head += '<div class="childbtns">' + (build.runningList.length > 1 ? '<span class="v">' + esc(rr.name) + '</span> ' : '') + rr.children.map((c) => { const on = ropen && ropen.cid === c.id; return '<button type="button" class="btn small ' + (on ? 'danger' : '') + '" data-action="child-go" data-key="' + esc(rr.key) + '" data-cid="' + esc(c.id) + '">' + (on ? '■ ' : '▶ ') + esc(c.name) + '</button>'; }).join('') + '</div>';
+    const running = new Set(rr.segs.filter((g) => g.end === null).map((g) => g.cid));
+    head += '<div class="childbtns">' + (build.runningList.length > 1 ? '<span class="v">' + esc(rr.name) + '</span> ' : '') + rr.children.map((c) => { const on = running.has(c.id); return '<button type="button" class="btn small ' + (on ? 'danger' : '') + '" data-action="child-go" data-key="' + esc(rr.key) + '" data-cid="' + esc(c.id) + '">' + (on ? '■ ' : '▶ ') + esc(c.name) + '</button>'; }).join('') + '</div>';
   });
   head += pickHtml(build) + reviewHtml(build, dateKey(new Date()));
   if (build.pending.length || build.reopen.length) {
@@ -2229,10 +2232,10 @@ function closeRunning(day, now, exceptKey) {
   });
   Object.keys(day.segs).forEach((k) => day.segs[k].forEach((g) => { if (g.end === null) { g.end = Math.min(1439, Math.max(now, g.start + 1)); markKidDone(day, k, g.cid); } }));
 }
-// Démarrage d'une tâche sans heure (0.42.0) : plusieurs tâches sans heure peuvent tourner en même temps. On ne coupe que la même tâche
-// (une seule sous-activité ou passage à la fois par tâche) et les blocs qui ne sont pas « sans heure » (heure fixe ou prévue), comme avant.
+// Démarrage d'une tâche sans heure : plusieurs tâches sans heure (0.42.0) et plusieurs sous-activités d'une même tâche (0.48.0) peuvent tourner
+// en même temps. On ne coupe que les blocs qui ne sont pas « sans heure » (heure fixe ou prévue) et, pour une tâche sans sous-activité, son passage en cours.
 function closeForFreeStart(day, now, key) {
-  const keep = (k) => { const it = findItem(k); return k !== key && !!it && it.mode === 'free'; };
+  const keep = (k) => { const it = findItem(k); return !!it && it.mode === 'free' && (k !== key || it.children.length > 0); };
   Object.keys(day.real).forEach((k) => {
     const r = day.real[k];
     if (!keep(k) && r.start !== null && r.end === null) r.end = Math.min(1439, Math.max(now, r.start + 1));
@@ -2282,16 +2285,19 @@ function toggleChild(key, cid) {
   const list = day.segs[key] || [];
   const open = list.find((g) => g.cid === cid && g.end === null);
   const cur = findItem(key);
-  if (cur && cur.mode === 'free') closeForFreeStart(day, now, key); else closeRunning(day, now, null);   // 0.42.0 : une tâche sans heure n'arrête plus les autres
+  if (cur && cur.mode === 'free') {                  // 0.48.0 : ■ n'arrête que cette sous-activité ; ▶ laisse tourner les autres
+    if (open) { open.end = Math.min(1439, Math.max(now, open.start + 1)); markKidDone(day, key, cid); }
+    else closeForFreeStart(day, now, key);
+  } else closeRunning(day, now, null);
   if (!open) { if (!day.segs[key]) day.segs[key] = []; day.segs[key].push({ cid: cid, start: now, end: null }); }
   persistDays();
   renderChildren();
   renderDay();
 }
-function stopNow(key) {
+function stopNow(key, cid) {                         // `cid` : la sous-activité à arrêter quand plusieurs tournent dans la même tâche
   const now = dayNow();
   const day = ensureDay();
-  const open = (day.segs[key] || []).find((g) => g.end === null);
+  const open = (day.segs[key] || []).find((g) => g.end === null && (!cid || g.cid === cid));
   if (now !== null && open) { open.end = Math.min(1439, Math.max(now, open.start + 1)); markKidDone(day, key, open.cid); persistDays(); renderDay(); return; }
   const r = day.real[key];
   if (now === null || !r || r.start === null) return;
@@ -2715,11 +2721,11 @@ function renderChildren() {
     return;
   }
   const segs = ((day && day.segs[panelKey]) || []).slice();
-  const run = segs.find((g) => g.end === null);
+  const running = new Set(segs.filter((g) => g.end === null).map((g) => g.cid));
   const kd = (day && day.kidsDone && day.kidsDone[panelKey]) || {};
   const tick = (c) => '<label class="kidchk"><input type="checkbox" data-kid-done="' + esc(c.id) + '"' + (kd[c.id] === true ? ' checked' : '') + ' aria-label="Fait : ' + esc(c.name) + '"></label>';
   $('#bp-child-btns').innerHTML = today ? it.children.map((c) => {
-    const on = run && run.cid === c.id;
+    const on = running.has(c.id);
     return '<span class="kidrow">' + tick(c) + '<button type="button" class="btn ' + (on ? 'danger' : 'primary') + '" data-child-go="' + esc(c.id) + '">' + (on ? '■ ' : '▶ ') + esc(c.name) + '</button></span>';
   }).join('') : it.children.map((c) => '<span class="kidrow">' + tick(c) + '<button type="button" class="btn" data-child-pick="' + esc(c.id) + '">+ ' + esc(c.name) + '</button></span>').join('') +
     '<p class="help" style="margin:4px 0 0;width:100%">Le chrono ne marche que pour aujourd’hui : touche une sous-activité pour ajouter son temps à la main.</p>';
@@ -2885,7 +2891,7 @@ function bindDayEvents() {
       else if (a === 'open-block') openPanel(act.dataset.key);
       else if (a === 'start') startNow(act.dataset.key);
       else if (a === 'child-go') toggleChild(act.dataset.key, act.dataset.cid);
-      else if (a === 'stop') stopNow(act.dataset.key);
+      else if (a === 'stop') stopNow(act.dataset.key, act.dataset.cid);
       else if (a.indexOf('pres-') === 0) presenceAction(a, act.dataset);
       else if (a.indexOf('trip-') === 0) tripAction(a);
       else if (a === 'confirm-done') {

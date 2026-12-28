@@ -1,6 +1,6 @@
 # STATUS — Plan du jour
 
-Version actuelle : **0.47.1**. Règles de travail : voir `CONVENTIONS.md`. Journal daté : voir `CARNET.md`. Le tableau ci-dessous s'arrête au lot 4 ; les lots 5 à 9 et les correctifs suivants sont décrits plus bas, version par version.
+Version actuelle : **0.48.0**. Règles de travail : voir `CONVENTIONS.md`. Journal daté : voir `CARNET.md`. Le tableau ci-dessous s'arrête au lot 4 ; les lots 5 à 9 et les correctifs suivants sont décrits plus bas, version par version.
 
 ## Lots
 
@@ -392,3 +392,6 @@ Palette sombre propre à l'app (voir ARCHITECTURE, « Identité visuelle »).
 ## 0.47.0 — travail hors présence — livré, à valider sur appareil
 
 « Fini » veut dire, sur l'iPhone : je lance une tâche « Travail » avant d'arriver au bureau, la barre « Travail du jour » avance et affiche « dont … hors présence » ; à l'arrivée, rien n'est compté deux fois ; les Stats affichent le même total face à la cible ; un trajet ou une activité Perso n'ajoute rien.
+
+## 0.48.0 — sous-activités simultanées — livré, à valider sur appareil
+Fini quand : deux sous-activités d'une même tâche sans heure tournent ensemble, chacune avec son « Arrêter » ; le temps de travail ne compte qu'une fois la durée commune. Test : `tests/test_chronos_simultanes.py`.

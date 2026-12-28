@@ -518,3 +518,8 @@ Toute carte ou ligne repliable est **fermée à l'ouverture de l'app** : Réglag
 - Chrono ouvert : compté jusqu'à l'heure du moment pour aujourd'hui seulement.
 - `days[i].outside` et `outside` : minutes hors présence.
 - Test : `tests/test_travail_hors_presence.py`.
+
+## 62. Sous-activités simultanées (0.48.0, remplace la règle « une sous-activité à la fois par tâche » du § 58)
+- Tâches sans heure seulement : `segs[clé]` peut contenir plusieurs temps ouverts, de `cid` différents. ■ (bouton ou barre) n'arrête que sa sous-activité et la coche.
+- Chaque temps est compté en entier dans l'activité et les Stats ; `workReport` (union) ne compte la durée commune qu'une fois.
+- Pause et « Je pars » coupent toujours tout. Blocs à heure fixe ou prévue : inchangés.
