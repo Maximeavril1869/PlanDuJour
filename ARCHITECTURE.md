@@ -2,7 +2,7 @@
 
 Vue d'ensemble du fonctionnement de l'app. Les **règles de travail** sont dans [CONVENTIONS.md](CONVENTIONS.md), l'**avancement par lot** dans [STATUS.md](STATUS.md), l'**historique des opérations** dans [CARNET.md](CARNET.md).
 
-Version décrite : **0.49.0**.
+Version décrite : **0.49.1**.
 
 ## 1. Principe
 
@@ -212,3 +212,6 @@ Pas de zoom au double appui : style et garde dans le `<head>` de chaque page.
 
 ## Envoi au calendrier au départ (0.49.0)
 `presenceAction('pres-out')` appelle `doShortcutSend('week0')` dans le même toucher (copie dans le presse-papiers puis lien `shortcuts://`).
+
+## Mise en page (0.49.1)
+`body` en colonne pleine hauteur, sans défilement : `#scroller` (en-tête et `main`) défile, `.tabbar` est dans le flux en bas. Ne pas revenir à un défilement de la page (`window.scrollTo`).

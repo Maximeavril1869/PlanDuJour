@@ -21,16 +21,19 @@
   --tabbar-h: 56px;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* 0.49.1 : la page elle-même ne défile pas (barre des onglets qui remontait sur iPhone) ; seul #scroller défile, les onglets sont posés dessous. */
+html { -webkit-text-size-adjust: 100%; height: 100%; overflow: hidden; }
+#scroller { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  height: 100%; height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
 }
 header.app-header { padding: 20px 16px 8px; max-width: 720px; margin: 0 auto; }
 header.app-header h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
 header.app-header p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-main { max-width: 720px; margin: 0 auto; padding: 8px 16px calc(var(--tabbar-h) + 110px + var(--dock-h, 0px) + env(safe-area-inset-bottom)); }
+main { max-width: 720px; margin: 0 auto; padding: 8px 16px calc(110px + var(--dock-h, 0px)); }
 [hidden] { display: none !important; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
@@ -132,7 +135,8 @@ button { font: inherit; }
 .savebar .msg { font-size: 14px; color: var(--muted); }
 .savebar .msg.dirty { color: var(--warn-ink); font-weight: 600; }
 .tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+  flex: none; position: relative; display: grid; grid-template-columns: repeat(4, 1fr);
+  margin: 0 calc(-1 * env(safe-area-inset-right)) 0 calc(-1 * env(safe-area-inset-left));
   background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5;
 }
 .tabbar button { height: var(--tabbar-h); border: 0; background: none; color: var(--muted); font-size: 14px; padding: 0 2px; }
@@ -144,7 +148,7 @@ button { font: inherit; }
   background: var(--warn-bg); color: var(--warn-ink); border-top: 1px solid var(--fix-line);
 }
 body.offline .savebar { bottom: calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom)); }
-body.offline main { padding-bottom: calc(var(--tabbar-h) + 138px + var(--dock-h, 0px) + env(safe-area-inset-bottom)); }
+body.offline main { padding-bottom: calc(138px + var(--dock-h, 0px)); }
 body.offline .toast { bottom: calc(var(--tabbar-h) + 104px + var(--dock-h, 0px) + env(safe-area-inset-bottom)); }
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + 76px + var(--dock-h, 0px) + env(safe-area-inset-bottom));
@@ -293,6 +297,7 @@ c.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window
 </script>
 </head>
 <body>
+<div id="scroller">
 <header class="app-header">
   <h1>Plan du jour</h1>
   <p id="subtitle">Ton plan, recalé selon la réalité.</p>
@@ -358,6 +363,7 @@ c.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window
     </form>
   </section>
 </main>
+</div>
 
 <nav class="tabbar" role="tablist" aria-label="Navigation">
   <button type="button" role="tab" id="tab-day" data-tab="day" aria-selected="true">Jour</button>
@@ -374,7 +380,7 @@ c.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window
 'use strict';
 
 // ==== 1. CONFIG ====
-const APP_VERSION = '0.49.0';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
+const APP_VERSION = '0.49.1';          // identique à VERSION dans sw.js (CONVENTIONS.md §10)
 const DEFAULT_CARRY = ['act-sax', 'act-menage', 'act-concentration'];   // « À reporter » coché par défaut (réglages sans ce champ)
 const DATA_VERSION = 3;               // réglages : 1 = lot 1, 2 = lot 2, 3 = activités uniques
 const STORAGE_KEY = 'plandujour.reglages';
@@ -2016,7 +2022,8 @@ function nextEvent(items, marks, bedtime, nowM) {
 function scrollToNow() {
   const el = document.querySelector('#day-timeline .nowline');
   if (!el) return;
-  window.scrollTo(0, Math.max(0, window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.35));
+  const sc = $('#scroller');
+  sc.scrollTop = Math.max(0, sc.scrollTop + el.getBoundingClientRect().top - window.innerHeight * 0.35);
 }
 
 let toastTimer = null;
@@ -2040,7 +2047,7 @@ function switchTab(name) {
   if (name === 'stats') renderStats();
   if (name === 'recap') renderRecap(current, loadStatus);   // toujours recalculé : le Jour a pu changer (retrait d'un bloc, heures réelles)
   renderBackupBanner();
-  window.scrollTo(0, 0);
+  $('#scroller').scrollTop = 0;
 }
 
 // ---- Marquage des erreurs de saisie ----

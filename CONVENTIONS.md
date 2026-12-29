@@ -527,3 +527,6 @@ Toute carte ou ligne repliable est **fermée à l'ouverture de l'app** : Réglag
 ## 63. « Je pars » envoie vers Raccourcis (0.49.0)
 - Seul le bouton « Je pars » (présence) déclenche l'envoi, sur 7 jours à partir d'aujourd'hui ; la saisie à la main de l'heure de départ ne le fait pas.
 - L'appel reste synchrone depuis le toucher (exigence iOS pour le presse-papiers).
+
+## 64. La page ne défile pas (0.49.1)
+- Tout défilement passe par `#scroller` ; la barre des onglets n'est pas `position: fixed`.

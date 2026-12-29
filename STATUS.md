@@ -1,6 +1,6 @@
 # STATUS — Plan du jour
 
-Version actuelle : **0.49.0**. Règles de travail : voir `CONVENTIONS.md`. Journal daté : voir `CARNET.md`. Le tableau ci-dessous s'arrête au lot 4 ; les lots 5 à 9 et les correctifs suivants sont décrits plus bas, version par version.
+Version actuelle : **0.49.1**. Règles de travail : voir `CONVENTIONS.md`. Journal daté : voir `CARNET.md`. Le tableau ci-dessous s'arrête au lot 4 ; les lots 5 à 9 et les correctifs suivants sont décrits plus bas, version par version.
 
 ## Lots
 
@@ -398,3 +398,6 @@ Fini quand : deux sous-activités d'une même tâche sans heure tournent ensembl
 
 ## 0.49.0 — « Je pars » envoie vers Raccourcis — livré, à valider sur iPhone
 Fini quand : toucher « Je pars » ouvre Raccourcis avec les blocs cochés des 7 jours à partir d'aujourd'hui. Test : `tests/test_raccourcis.py`.
+
+## 0.49.1 — barre des onglets fixe — livré, à confirmer sur iPhone
+Fini quand : après plusieurs jours d'usage, la barre des onglets reste en bas.
